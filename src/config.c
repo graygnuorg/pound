@@ -796,7 +796,7 @@ struct cfg_type cfg_type_headeroptions = {
 
 /* Balancer ALGO */
 static int
-commit_balancer (CFG_NODE *node, void *unused, void *baseptr)
+decode_balancer (CFG_NODE *node, BALANCER_ALGO *retptr)
 {
   CFG_ARG *arg = cfg_arglist_first (&node->arglist);
   static struct kwtab btab[] = {
@@ -805,7 +805,6 @@ commit_balancer (CFG_NODE *node, void *unused, void *baseptr)
     { NULL }
   };
   int n;
-  BALANCER_ALGO *ptr = cfg_rcvr_ptr (&node->rcvr, baseptr);
 
   if (kw_to_tok (btab, string_ptr (arg->v.string), 1, &n))
     {
@@ -813,8 +812,14 @@ commit_balancer (CFG_NODE *node, void *unused, void *baseptr)
 				 "unsupported balancing strategy");
       return -1;
     }
-  *ptr = n;
+  *retptr = n;
   return 0;
+}
+
+static int
+commit_balancer (CFG_NODE *node, void *unused, void *baseptr)
+{
+  return decode_balancer (node, cfg_rcvr_ptr (&node->rcvr, baseptr));
 }
 
 struct cfg_type cfg_type_balancer = {
@@ -7548,6 +7553,20 @@ static CFG_TYPE cfg_type_tunnel_acl = {
   .commit = tunnel_acl_commit
 };
 
+static int
+tunnel_balancer_commit (CFG_NODE *node, void *call_data, void *baseptr)
+{
+  LISTENER *lst = cfg_rcvr_ptr (&node->rcvr, baseptr);
+  SERVICE *svc = SLIST_FIRST (&lst->services);
+  return decode_balancer (node, &svc->balancer_algo);
+}
+
+struct cfg_type cfg_type_tunnel_balancer = {
+  .argdef = "[sl]",
+  .commit = tunnel_balancer_commit
+};
+
+
 static CFG_DEFN lst_tunnel_defn[] = {
   {
     .name = "",
@@ -7565,27 +7584,24 @@ static CFG_DEFN lst_tunnel_defn[] = {
     .vtype = &cfg_type_tunnel_backend,
     .ref = tunnel_backend_defn,
   },
+  {
+    .name = "Balancer",
+    .token = T_DIRECTIVE,
+    .vtype = &cfg_type_tunnel_balancer,
+  },
   { NULL }
 };
 
 static int
 lst_tunnel_prepare (CFG_NODE *node, void *call_data, void **baseptr)
 {
+  POUND_DEFAULTS *dfl = (POUND_DEFAULTS*) call_data;
   LISTENER *lst;
-  CFG_NODE *bn0, *bn;
   SERVICE *svc;
 
-  bn0 = cfg_ast_locate_node (node->subtree, cfg_node_name_eq, "Backend");
-  if (!bn0)
+  if (!cfg_ast_locate_node (node->subtree, cfg_node_name_eq, "Backend"))
     {
       conf_error_at_locus_range (&node->locus, "no backend defined");
-      return -1;
-    }
-  bn = cfg_node_locate_next (bn0, cfg_node_name_eq, "Backend");
-  if (bn)
-    {
-      conf_error_at_locus_range (&bn->locus, "backend redefined");
-      conf_error_at_locus_range (&bn0->locus, "previous definition was here");
       return -1;
     }
 
@@ -7593,7 +7609,7 @@ lst_tunnel_prepare (CFG_NODE *node, void *call_data, void **baseptr)
     return -1;
   lst->tunnel = 1;
 
-  svc = new_service (BALANCER_ALGO_RANDOM);
+  svc = new_service (dfl->balancer_algo);
   locus_range_copy (&svc->locus, &node->locus);
 
   /* Register service in the listener */

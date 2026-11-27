@@ -3929,7 +3929,8 @@ Tunnel ["@var{name}"]
     ACL
         @var{cidr}
         ...
-    End        
+    End
+    Balancer @var{algo}
     Backend
         Address @var{addr}
         Port @var{n}
@@ -7146,7 +7147,7 @@ requests on SSL connections only for MSIE clients.
 @kwindex Tunnel
   The @code{Tunnel} statement defines a direct communication channel
 between two network sockets.  This is described in detail in
-@ref{Tunnel}.
+@ref{Tunnels}.
 
 @deffn {Tunnel} Address @var{address}
 The IP address that @command{pound} will listen on.  This can be a
@@ -7207,9 +7208,25 @@ closed immediately.
 @xref{ACL}, for a detailed discussion.
 @end deffn
 
+@deffn {Tunnel} Balancer @var{algo}
+Sets the algorithm to balance requests between backends, if more than
+one backend is defined.    Allowed values for
+@var{algo} are:
+
+@table @asis
+@item random
+Use weighted random balancing algorithm.
+
+@item iwrr
+Use interleaved weighted round robin balancing.
+@end table
+
+@xref{Balancer}, for a detailed discussion of these algorithms.
+@end deffn
+
 @deffn {Tunnel} Backend ... End
 Defines a @dfn{backend}, i.e. the network socket to connect to the
-tunnel listener.  Exactly one @code{Backend} statement must be present
+tunnel listener.  At least one @code{Backend} statement must be present
 in the @code{Tunnel} section.
 
 This is a simplified version of the statement described in
