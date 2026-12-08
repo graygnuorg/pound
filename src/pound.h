@@ -1025,7 +1025,7 @@ char *addr2str (char *, int, const struct addrinfo *, int);
 char *str_be (char *buf, size_t size, BACKEND *be);
 
 /* Find the right service for a request */
-SERVICE *get_service (POUND_HTTP *);
+int select_service (POUND_HTTP *);
 
 /* Find the right back-end for a request */
 BACKEND *get_backend (POUND_HTTP *phttp);

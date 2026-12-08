@@ -49,6 +49,14 @@ end
 
 200
 end
+
+GET /echo/foo
+Host: example.org
+Authorization: Basic deadbeef
+end
+
+500
+end
 ])
 AT_CLEANUP
 

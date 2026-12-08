@@ -4855,11 +4855,10 @@ do_http (POUND_HTTP *phttp)
        * check that the requested URL still fits the old back-end (if
        * any)
        */
-      if ((phttp->svc = get_service (phttp)) == NULL)
+      if ((res = select_service (phttp)) != HTTP_STATUS_OK)
 	{
-	  log_error (phttp, HTTP_STATUS_SERVICE_UNAVAILABLE, 0,
-		     "no suitable service found");
-	  http_err_reply (phttp, HTTP_STATUS_SERVICE_UNAVAILABLE);
+	  log_error (phttp, res, 0, "no suitable service found");
+	  http_err_reply (phttp, res);
 	  return;
 	}
 
