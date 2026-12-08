@@ -22,7 +22,6 @@ use strict;
 use warnings;
 use Carp;
 use integer;
-use IO::Socket::IP;
 use File::stat;
 use Net::DNS;
 use Net::DNS::ZoneFile;
