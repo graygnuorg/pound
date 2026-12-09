@@ -5631,11 +5631,25 @@ backend_update_stats (BACKEND *be, struct timespec const *start,
   double t;
 
   pthread_mutex_lock (&be->mut);
+  if (avg_interval != 0)
+    {
+      diff = timespec_sub (end, &be->sample_start);
+      if (diff.tv_nsec >= NANOSECOND / 2)
+	diff.tv_sec++;
+      if (diff.tv_sec > avg_interval)
+	{
+	  be->numreq = 0;
+	  be->avgtime = 0;
+	  be->avgsqtime = 0;
+	  be->sample_start = *end;
+	}
+    }
   diff = timespec_sub (end, start);
   t = (double) diff.tv_sec * NANOSECOND + diff.tv_nsec;
   be->avgtime = (be->numreq * be->avgtime + t) / (be->numreq + 1);
   be->avgsqtime = (be->numreq * be->avgsqtime + t*t) / (be->numreq + 1);
   be->numreq++;
+  be->totreq++;
   pthread_mutex_unlock (&be->mut);
 }
 

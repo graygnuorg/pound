@@ -608,28 +608,34 @@ struct cfg_type cfg_type_lazy_string = {
   .commit = cfg_string_commit
 };
 
-static int
-cfg_bool_commit (CFG_NODE *node, void *unused, void *baseptr)
+int
+cfg_arg_get_bool (CFG_ARG *arg, int *val)
 {
-  CFG_ARG *arg = cfg_arglist_first (&node->arglist);
-  int *ptr = cfg_rcvr_ptr (&node->rcvr, baseptr);
   if (arg->type == T_NUMBER)
     {
       if (arg->v.number != 0 && arg->v.number != 1)
 	{
-	  conf_error_at_locus_range (&node->locus, "invalid boolean value");
-	  conf_error_at_locus_range (&node->locus,
+	  conf_error_at_locus_range (&arg->locus, "invalid boolean value");
+	  conf_error_at_locus_range (&arg->locus,
 				     "valid booleans are: "
 				     "%s for true value, and %s for false value",
 				     "1, yes, true, on",
 				     "0, no, false, off");
 	  return -1;
 	}
-      *ptr = arg->v.number == 1;
+      *val = arg->v.number == 1;
     }
   else
-    *ptr = arg->v.boolean == 1;
+    *val = arg->v.boolean == 1;
   return 0;
+}
+
+static int
+cfg_bool_commit (CFG_NODE *node, void *unused, void *baseptr)
+{
+  CFG_ARG *arg = cfg_arglist_first (&node->arglist);
+  int *ptr = cfg_rcvr_ptr (&node->rcvr, baseptr);
+  return cfg_arg_get_bool (arg, ptr);
 }
 
 struct cfg_type cfg_type_bool = {
@@ -817,10 +823,9 @@ struct cfg_type cfg_type_content_length = {
   .commit = cfg_content_length_commit
 };
 
-static int
-cfg_duration_commit (CFG_NODE *node, void *unused, void *baseptr)
+int
+cfg_arg_get_duration (CFG_ARG *arg, unsigned *val)
 {
-  CFG_ARG *arg = cfg_arglist_first (&node->arglist);
   unsigned result = 0;
 
   if (arg->type == T_NUMBER)
@@ -916,8 +921,15 @@ cfg_duration_commit (CFG_NODE *node, void *unused, void *baseptr)
 	}
     }
 
-  *(unsigned int*) cfg_rcvr_ptr (&node->rcvr, baseptr) = result;
+  *val = result;
   return 0;
+}
+
+static int
+cfg_duration_commit (CFG_NODE *node, void *unused, void *baseptr)
+{
+  CFG_ARG *arg = cfg_arglist_first (&node->arglist);
+  return cfg_arg_get_duration (arg, cfg_rcvr_ptr (&node->rcvr, baseptr));
 }
 
 struct cfg_type cfg_type_duration = {

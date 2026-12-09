@@ -7637,7 +7637,8 @@ cfg_beacon_commit (CFG_NODE *node, void *unused, void *baseptr)
   int val = 0;
 
   if ((arg = cfg_arg_next (arg)) != NULL)
-    val = arg->v.boolean;
+    if (cfg_arg_get_bool (arg, &val))
+      return -1;
 
   if (pound_beacon_declare (name, val, &node->locus, &prev))
     {
@@ -7655,7 +7656,24 @@ static CFG_TYPE cfg_type_declare_beacon = {
   .argdef = "sb?",
   .commit = cfg_beacon_commit
 };
+
+static int
+cfg_backendstats_commit (CFG_NODE *node, void *call_data, void *unused)
+{
+  CFG_ARG *arg = cfg_arglist_first (&node->arglist);
+  if (cfg_arg_get_bool (arg, &enable_backend_stats))
+    return -1;
+  if ((arg = cfg_arg_next (arg)) != NULL)
+    return cfg_arg_get_duration (arg, &avg_interval);
+  return 0;
+}
 
+struct cfg_type cfg_type_backendstats = {
+  .argdef = "b[nl]?",
+  .commit = cfg_backendstats_commit
+};
+
+
 /*
  * Top-level (global scope) configuration statements.
  */
@@ -7867,10 +7885,7 @@ static CFG_DEFN top_level_defn[] = {
   {
     .name = "BackendStats",
     .token = T_DIRECTIVE,
-    .vtype = CFG_TYPE_BOOL,
-    .rcvr = {
-      .data = &enable_backend_stats
-    },
+    .vtype = &cfg_type_backendstats
   },
   {
     .name = "ForwardedHeader",

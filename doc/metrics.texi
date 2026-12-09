@@ -203,9 +203,11 @@ pound_backend_state@{listener="0",service="0",backend="1",state="enabled"@} 0
 @end example
 @end deftypevr
 
+Following metrics are available only if backend statistics is enabled
+(@pxref{BackendStats}).
+
 @deftypevr {Metric family} gauge pound_backend_requests
-Number of requests processed by backend.  This metrics is available
-only if backend statistics is enabled (@pxref{BackendStats}).
+Total number of requests processed by backend.
 
 Example:
 
@@ -217,9 +219,13 @@ pound_backend_requests@{listener="1",service="0",backend="0"@} 13858
 @end example
 @end deftypevr
 
+@deftypevr {Metric family} gauge pound_backend_sample_requests
+Number of requests processed in the current sampling interval
+(@pxref{BackendStats, sampling interval}).
+@end deftypevr
+
 @deftypevr {Metric family} gauge pound_backend_request_time_avg_nanoseconds
-Average time per request spent in backend (nanoseconds).  This metrics
-is available only if backend statistics is enabled (@pxref{BackendStats}).
+Average time per request spent in backend (nanoseconds).
 
 @example
 @group
@@ -230,8 +236,7 @@ pound_backend_request_time_avg_nanoseconds@{listener="1",service="2",backend="0"
 @end deftypevr
 
 @deftypevr {Metric family} gauge pound_backend_request_stddev_nanoseconds
-Standard deviation of the average time per request.  This metrics
-is available only if backend statistics is enabled (@pxref{BackendStats}).
+Standard deviation of the average time per request.
 
 @example
 @group

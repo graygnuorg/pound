@@ -42,6 +42,9 @@ extern int log_level;           /* global log level */
 extern int print_log;           /* print log messages to stdout/stderr during
 				   startup */
 extern int enable_backend_stats;
+extern unsigned avg_interval;
+
+extern struct timespec start_time;
 
 extern GENPAT HEADER,	/* Allowed header */
   CONN_UPGRD,			/* upgrade in connection header */

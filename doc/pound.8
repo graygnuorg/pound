@@ -14,7 +14,7 @@
 .\"
 .\" You should have received a copy of the GNU General Public License
 .\" along with pound.  If not, see <http://www.gnu.org/licenses/>.
-.TH POUND 8 "November 6, 2026" "pound" "System Manager's Manual"
+.TH POUND 8 "December 10, 2026" "pound" "System Manager's Manual"
 .SH NAME
 pound \- HTTP/HTTPS reverse-proxy and load-balancer
 .SH SYNOPSIS
@@ -475,19 +475,19 @@ configuration file, although it is customary for them to be at the
 start.
 .SS Program settings
 .TP
-\fBDaemon\fR \fIbool\fR
-Instructs
-.B pound
-to run in the foreground (if \fIfalse\fR) or as a daemon (if
-\fItrue\fR). By default
-.B pound
-runs as a daemon (i.e. detaches itself from the controlling terminal and
-continues operating in the background). By setting this directive to
-\fIfalse\fR you
-can force
-.B pound
-to work like a regular process.  See also \fB\-F\fR and \fB\-e\fR
-options, above.
+\fBBackendStats\fR \fIbool\fR [\fIduration\fR]
+Enable per-backend statistics.  These statistics include total number
+of requests served by the backend, average response times, and
+standard deviations thereof.  The latter values are computed over a
+set of requests that arrive within a time frame whose duration is
+specified by the second parameter.  If omitted, it includes all
+requests processed since the program startup.
+.IP
+Backend statistics can be viewed using
+.BR poundctl (8)
+or obtained via
+.B Metrics
+special backend (see \fBBackend definitions\fR, below).
 .TP
 \fBBalancer\fR \fBrandom\fR | \fBiwrr\fR
 Defines the load-balancing strategy to use.  Possible arguments are:
@@ -544,6 +544,20 @@ Set the control socket path.
 See the
 .B Control socket
 section below, for a detailed description of this feature.
+.TP
+\fBDaemon\fR \fIbool\fR
+Instructs
+.B pound
+to run in the foreground (if \fIfalse\fR) or as a daemon (if
+\fItrue\fR). By default
+.B pound
+runs as a daemon (i.e. detaches itself from the controlling terminal and
+continues operating in the background). By setting this directive to
+\fIfalse\fR you
+can force
+.B pound
+to work like a regular process.  See also \fB\-F\fR and \fB\-e\fR
+options, above.
 .TP
 \fBIgnoreCase\fR \fIbool\fR
 Ignore letter case when doing regex matching (default: \fIfalse\fR). This

@@ -453,6 +453,9 @@ void arg_mismatch_error (char const *argdef, CFG_ARG *arg,
 
 CFG_ARG *cfg_arg_alloc (int type, struct locus_range *locus);
 void cfg_arg_free (CFG_ARG *arg);
+int cfg_arg_get_bool (CFG_ARG *arg, int *val);
+int cfg_arg_get_duration (CFG_ARG *arg, unsigned *val);
+
 void cfg_arglist_free (CFG_ARG_HEAD *list);
 
 int cfg_arglist_getflag (CFG_ARG *arg, CFG_ARG **flarg, CFG_ARG **nextarg);

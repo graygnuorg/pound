@@ -5181,7 +5181,7 @@ reserved per worker (@math{F@sub{wrk}}).
 @node Proxy Tuning
 @subsection Proxy Tuning Directives
 
-@deffn {Global directive} BackendStats @var{bool}
+@deffn {Global directive} BackendStats @var{bool} [@var{interval}]
 @anchor{BackendStats}
 Whether to enable backend statistics collection.  Backend statistics
 consists of the following values:
@@ -5191,6 +5191,23 @@ consists of the following values:
 @item Average time per request.
 @item Standard deviation of the average time per request.
 @end enumerate
+
+When computing backend statistics, @command{pound} collects timings of
+requests that arrive for the given backend within a fixed interval and
+computes average times and deviations over that set of timings.
+The duration of this @dfn{sampling interval} is defined by the second
+(optional) parameter, @var{interval}.  For example, if you define
+
+@example
+BackendStats on 30s
+@end example
+
+@noindent
+then the average time will be computed for each set of requests
+obtained within 30 seconds.
+
+If @var{interval} is omitted, average time calculation will include
+all requests served by the backend since @command{pound} startup.
 
 If enabled, these values are made available via @command{poundctl}
 (@pxref{poundctl list}) and telemetry output (@pxref{Metrics}).
@@ -9522,6 +9539,8 @@ the @code{stats} object will be present, with the following attributes:
 @table @code
 @item request_count
 Total number of requests processed by this backend.
+@item sample_request_count
+Number of requests collected within the current sampling interval.
 @item request_time_avg
 Average time per request, in nanoseconds.
 @item request_time_stddev

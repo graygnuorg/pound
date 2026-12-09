@@ -244,7 +244,8 @@ static METRICS_ITEM_GENERATOR gen_listener_enabled,
   gen_backends_count,
   gen_service_enabled,
   gen_backend_state,
-  gen_backend_requests,
+  gen_backend_total_requests,
+  gen_backend_sample_requests,
   gen_backend_request_time_avg,
   gen_backend_request_stddev,
   gen_workers,
@@ -293,7 +294,12 @@ static struct metric_family backend_metric_families[] = {
     "gauge",
     NULL,
     "Number of requests processed by backend.",
-    gen_backend_requests },
+    gen_backend_total_requests },
+  { "pound_backend_sample_requests",
+    "gauge",
+    NULL,
+    "Number of requests in the current sample.",
+    gen_backend_sample_requests },
   { "pound_backend_request_time_avg_nanoseconds",
     "gauge",
     "nanoseconds",
@@ -792,8 +798,15 @@ gen_backend_stats (EXPOSITION *exp, struct metric *metric,
 }
 
 static int
-gen_backend_requests (EXPOSITION *exp, struct metric *metric,
-		      METRIC_LABELS *pfx, struct json_value *obj)
+gen_backend_sample_requests (EXPOSITION *exp, struct metric *metric,
+			     METRIC_LABELS *pfx, struct json_value *obj)
+{
+  return gen_backend_stats (exp, metric, pfx, obj, "sample_request_count");
+}
+
+static int
+gen_backend_total_requests (EXPOSITION *exp, struct metric *metric,
+			    METRIC_LABELS *pfx, struct json_value *obj)
 {
   return gen_backend_stats (exp, metric, pfx, obj, "request_count");
 }

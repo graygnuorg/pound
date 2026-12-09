@@ -1,4 +1,4 @@
-Pound -- history of user-visible changes. 2026-11-27
+Pound -- history of user-visible changes. 2026-12-10
 See the end of file for copying conditions.
 
 Pound is a continuation of the software originally developed by
@@ -31,6 +31,20 @@ to define the balancing algorithm.  By default, round-robin is used.
 States (on/off) of beacons declared in the configuration.
 
 * Fixed memory leak in metrics backend
+
+* Backend statistics: configurable sampling interval
+
+When computing backend statistics, pound collects requests that arrive
+for the given backend within a predefined time interval and computes
+average times and deviations over that set of requests.  The duration
+of this sampling interval is defined by the second parameter to the
+"BackendStats" statement, e.g.:
+
+  BackendStats on 30s
+
+This parameter is optional.  When omitted, the behavior is the same as
+in previous versions: average times are computed over all requests
+obtained since program startup.
 
 Version 4.24, 2026-10-29
 

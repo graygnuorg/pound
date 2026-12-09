@@ -40,6 +40,7 @@ int log_level = DEFAULT_LOG_LEVEL;
 
 int print_log;                  /* print log messages to stdout/stderr during startup */
 int enable_backend_stats;
+unsigned avg_interval;
 
 unsigned alive_to = DEFAULT_ALIVE_TO; /* check interval for resurrection */
 unsigned grace = DEFAULT_GRACE_TO;    /* grace period before shutdown */

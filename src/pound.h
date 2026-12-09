@@ -690,7 +690,10 @@ typedef struct _backend
 #ifdef ENABLE_DYNAMIC_BACKENDS
   unsigned long refcount;       /* reference counter */
 #endif
-  double numreq;		/* number of requests seen */
+  double totreq;                /* Total number of requests served */
+  struct timespec sample_start; /* Start of sampling interval */
+  double numreq;		/* Number of requests obtained in the current
+				   sample. */
   double avgtime;		/* Avg. time per request */
   double avgsqtime;             /* Avg. squared time per request */
 

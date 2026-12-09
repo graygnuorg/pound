@@ -1897,7 +1897,10 @@ backend_stats_serialize (BACKEND *be)
       int err = 0;
 
       pthread_mutex_lock (&be->mut);
-      err |= json_object_set (obj, "request_count", json_new_number (be->numreq));
+      err |= json_object_set (obj, "request_count",
+			      json_new_number (be->totreq)) |
+	     json_object_set (obj, "sample_request_count",
+			      json_new_number (be->numreq));
       if (be->numreq > 0)
 	{
 	  err |= json_object_set (obj, "request_time_avg",
