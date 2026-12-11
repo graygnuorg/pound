@@ -1,4 +1,4 @@
-Pound -- history of user-visible changes. 2026-12-10
+Pound -- history of user-visible changes. 2026-12-11
 See the end of file for copying conditions.
 
 Pound is a continuation of the software originally developed by
@@ -45,6 +45,12 @@ of this sampling interval is defined by the second parameter to the
 This parameter is optional.  When omitted, the behavior is the same as
 in previous versions: average times are computed over all requests
 obtained since program startup.
+
+* Bugfix in TrustedIP handling
+
+ForwardedHeader is used only if the originator IP matches the
+TrustedIP list.
+
 
 Version 4.24, 2026-10-29
 

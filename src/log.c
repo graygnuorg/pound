@@ -307,15 +307,19 @@ get_remote_ip (POUND_HTTP *phttp, int forwarded, struct addrinfo **pres)
 {
   if (forwarded)
     {
-      int rc;
-      struct addrinfo *res;
-      char *fwh = get_forwarded_header (phttp);
-      rc = scan_forwarded_header (fwh, get_trusted_ips (phttp), &res);
-      free (fwh);
-      if (rc == 0)
+      ACL *acl = get_trusted_ips (phttp);
+      if (acl && acl_match (acl, phttp->from_host.ai_addr) == 0)
 	{
-	  *pres = res;
-	  return res;
+	  int rc;
+	  struct addrinfo *res;
+	  char *fwh = get_forwarded_header (phttp);
+	  rc = scan_forwarded_header (fwh, acl, &res);
+	  free (fwh);
+	  if (rc == 0)
+	    {
+	      *pres = res;
+	      return res;
+	    }
 	}
     }
   *pres = NULL;
