@@ -75,7 +75,7 @@ jobs:
 
       - name: Install System dependencies
         run: |
-          sudo apt-get update
+          apt-get update
           apt-get install -y devscripts build-essential texinfo libssl-dev libio-fdpass-perl libio-socket-ssl-perl libnet-ssleay-perl libjson-perl libadns1-dev libnet-dns-perl
 
       - name: Bootstrap
