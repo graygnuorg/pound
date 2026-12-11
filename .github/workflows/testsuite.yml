@@ -28,7 +28,7 @@ jobs:
       - name: Install System dependencies
         run: |
           apt-get update
-          apt-get install -y libssl-dev libio-fdpass-perl libio-socket-ssl-perl libnet-ssleay-perl
+          apt-get install -y devscripts build-essential texinfo libssl-dev libio-fdpass-perl libio-socket-ssl-perl libnet-ssleay-perl libjson-perl
 
       - name: Bootstrap
         run: ./bootstrap
@@ -59,6 +59,8 @@ jobs:
 
   linux-dynamic:
     runs-on: ubuntu-latest
+    container:
+       image: debian:13
     timeout-minutes: 10
 
     strategy:
@@ -74,7 +76,7 @@ jobs:
       - name: Install System dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libssl-dev libio-fdpass-perl libio-socket-ssl-perl libnet-ssleay-perl libadns1-dev libnet-dns-perl
+          apt-get install -y devscripts build-essential texinfo libssl-dev libio-fdpass-perl libio-socket-ssl-perl libnet-ssleay-perl libjson-perl libadns1-dev libnet-dns-perl
 
       - name: Bootstrap
         run: ./bootstrap
