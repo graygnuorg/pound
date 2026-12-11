@@ -971,6 +971,7 @@ req_query_str (lua_State *L)
     {
     case RETRIEVE_OK:
       lua_pushstring (L, v);
+      break;
 
     case RETRIEVE_NOT_FOUND:
       lua_pushnil (L);
