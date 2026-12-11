@@ -172,6 +172,19 @@ PT_CHECK_LOG_FORMAT([%a],[],[192.0.2.5
 m4_popdef([PT_ADD_HDR])
 m4_popdef([PT_ADD_CFG])
 
+# 7. Untrusted originator address
+m4_pushdef([PT_ADD_CFG],
+[TrustedIP
+    "192.0.2.10"
+End
+])
+m4_pushdef([PT_ADD_HDR], [X-Forwarded-For: 192.0.2.4, 192.0.2.5, 192.0.2.10
+])
+PT_CHECK_LOG_FORMAT([%a],[],[127.0.0.1
+])
+m4_popdef([PT_ADD_HDR])
+m4_popdef([PT_ADD_CFG])
+
 m4_popdef([PT_CHECK_LOG_FORMAT])
 m4_popdef([PT_ADD_CFG])
 m4_popdef([PT_ADD_HDR])

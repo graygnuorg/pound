@@ -303,9 +303,9 @@ i_forwarded_ip (struct stringbuf *sb, struct http_log_instr *instr,
 {
   char *ip;
   char caddr[MAX_ADDR_BUFSIZE];
-
-  if ((ip = scan_forwarded_header (phttp->orig_forwarded_header,
-				    get_trusted_ips (phttp))) != NULL)
+  ACL *acl = get_trusted_ips (phttp);
+  if (acl && acl_match (acl, phttp->from_host.ai_addr) == 0 &&
+      (ip = scan_forwarded_header (phttp->orig_forwarded_header, acl)) != NULL)
     {
       print_str (sb, ip);
       free (ip);
