@@ -111,6 +111,7 @@ m4_include([lua-resend-service.at])
 m4_include([lua-resend-nulsvc.at])
 m4_include([lua-resend-be.at])
 m4_include([lua-const.at])
+m4_include([lua-queryitr.at])
 
 AT_BANNER([Dynamically updated conditions])
 m4_include([dynacl.at])

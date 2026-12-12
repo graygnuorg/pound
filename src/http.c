@@ -3619,6 +3619,8 @@ http_request_count_query_param (struct http_request *req)
 
   if (http_request_split (req))
     return -1;
+  if (QUERY_EMPTY (&req->query_head) && http_request_parse_query (req))
+    return -1;
   DLIST_FOREACH (qp, &req->query_head, link)
     n++;
   return n;

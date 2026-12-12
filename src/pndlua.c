@@ -1033,6 +1033,74 @@ req_query_newindex (lua_State *L)
   return 0;
 }
 
+struct query_param_iterator
+{
+  struct http_request *req;
+  struct query_param *cur;
+};
+
+/*
+ * Arguments:
+ *  1 - table
+ *  2 - current key
+ * Returns:
+ *  1 - key
+ *  2 - value
+ */
+static int
+query_next (lua_State *L)
+{
+  struct query_param_iterator *qpi = lua_touserdata (L, 1);
+  struct query_param *qp;
+
+  if (lua_isnil (L, 2))
+    {
+      http_request_count_query_param (qpi->req);
+      qp = DLIST_FIRST (&qpi->req->query_head);
+    }
+  else
+    qp = qpi->cur;
+
+  if (qp)
+    {
+      qpi->cur = DLIST_NEXT (qp, link);
+      lua_pushstring (L, qp->name);
+      lua_pushstring (L, qp->value);
+      return 2;
+    }
+  else
+    qpi->cur = NULL;
+
+  return 0;
+}
+
+/*
+ * Arguments:
+ *  1 - table
+ *  2 - current key
+ * Returns:
+ *  1 - key
+ *  2 - value
+ */
+static int
+req_query_pairs (lua_State *L)
+{
+  struct req_ud *ud = pndlua_get_userdata (L, 1);
+  struct query_param_iterator *qpi;
+
+  lua_pushcfunction (L, query_next);
+
+  /* Object */
+  qpi = lua_newuserdata (L, sizeof (*qpi));
+  qpi->req = ud->req;
+  qpi->cur = NULL;
+
+  /* First key */
+  lua_pushnil (L);
+
+  return 3;
+}
+
 static int
 req_query (lua_State *L)
 {
@@ -1056,6 +1124,9 @@ req_query (lua_State *L)
 
   lua_pushcfunction (L, req_query_len);
   lua_setfield (L, -2, "__len");
+
+  lua_pushcfunction (L, req_query_pairs);
+  lua_setfield (L, -2, "__pairs");
 
   /* Set metatable. */
   lua_setmetatable (L, -2);
