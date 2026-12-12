@@ -3612,14 +3612,22 @@ http_request_parse_query (struct http_request *req)
 }
 
 int
+http_request_query_init (struct http_request *req)
+{
+  if (http_request_split (req))
+    return -1;
+  if (QUERY_EMPTY (&req->query_head) && http_request_parse_query (req))
+    return -1;
+  return 0;
+}
+
+int
 http_request_count_query_param (struct http_request *req)
 {
   struct query_param *qp;
   int n = 0;
 
-  if (http_request_split (req))
-    return -1;
-  if (QUERY_EMPTY (&req->query_head) && http_request_parse_query (req))
+  if (http_request_query_init (req))
     return -1;
   DLIST_FOREACH (qp, &req->query_head, link)
     n++;
@@ -3633,9 +3641,7 @@ http_request_get_query_param (struct http_request *req,
 {
   struct query_param *qp;
 
-  if (http_request_split (req))
-    return RETRIEVE_ERROR;
-  if (QUERY_EMPTY (&req->query_head) && http_request_parse_query (req))
+  if (http_request_query_init (req))
     return RETRIEVE_ERROR;
 
   DLIST_FOREACH (qp, &req->query_head, link)

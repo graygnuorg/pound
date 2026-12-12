@@ -1055,8 +1055,10 @@ query_next (lua_State *L)
 
   if (lua_isnil (L, 2))
     {
-      http_request_count_query_param (qpi->req);
-      qp = DLIST_FIRST (&qpi->req->query_head);
+      if (http_request_query_init (qpi->req))
+	qp = NULL;
+      else
+	qp = DLIST_FIRST (&qpi->req->query_head);
     }
   else
     qp = qpi->cur;
