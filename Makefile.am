@@ -30,7 +30,7 @@ ChangeLog:
 	 (git log --pretty='format:%H#%ad  %cn  <%ae>%n%n%w(72,8,8)%s%n%n%b' \
 		  --date=short | sed -r -f ChangeLog.sed;                 \
 	  echo "";                                                        \
-	  echo "Local Variables:";                                        \
+	  echo "Local" "Variables:";                                      \
 	  echo "mode: change-log";                                        \
 	  echo "version-control: never";                                  \
 	  echo "buffer-read-only: t";                                     \
