@@ -1909,6 +1909,11 @@ backend_stats_serialize (BACKEND *be)
 				json_new_number (nsqrt (be->avgsqtime - be->avgtime * be->avgtime, 0.5)));
 	}
       pthread_mutex_unlock (&be->mut);
+      if (err)
+	{
+	  json_value_free (obj);
+	  obj = NULL;
+	}
     }
   return obj;
 }

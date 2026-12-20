@@ -318,7 +318,7 @@ timespec_sub (struct timespec const *a, struct timespec const *b)
 }
 
 static inline int
-timespec_is_null (struct timespec *spec)
+timespec_is_null (struct timespec const *spec)
 {
   return spec->tv_sec == 0;
 }

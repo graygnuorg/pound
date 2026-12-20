@@ -5638,6 +5638,14 @@ backend_update_stats (BACKEND *be, struct timespec const *start,
   struct timespec diff;
   double t;
 
+  /*
+   * start (TS_BE_START) can be NULL if there was no I/O with backend. This
+   * happens, in particular, if request was rejected for some reason before
+   * starting interaction with the backend.
+   */
+  if (timespec_is_null (start))
+    return;
+
   pthread_mutex_lock (&be->mut);
   if (avg_interval != 0)
     {
@@ -6473,7 +6481,7 @@ tunnel_log (POUND_HTTP *phttp, char const *msg)
 	  addr2str (caddr[1], sizeof (caddr[1]), &phttp->from_host, 1),
 	  str_be (caddr[2], sizeof (caddr[2]), phttp->backend),
 	  msg);
-}  
+}
 
 static void
 do_tunnel (POUND_HTTP *phttp)
