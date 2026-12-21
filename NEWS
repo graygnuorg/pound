@@ -1,4 +1,4 @@
-Pound -- history of user-visible changes. 2026-12-11
+Pound -- history of user-visible changes. 2026-12-21
 See the end of file for copying conditions.
 
 Pound is a continuation of the software originally developed by
@@ -7,7 +7,7 @@ on 2022-09-19.  See the README file for details.
 
 Please send pound bug reports to <gray@gnu.org>
 
-Version 4.24.91
+Version 4.24.92
 
 * Relative redirects
 
@@ -46,10 +46,23 @@ This parameter is optional.  When omitted, the behavior is the same as
 in previous versions: average times are computed over all requests
 obtained since program startup.
 
-* Bugfix in TrustedIP handling
+* Bugfixes
+
+** TrustedIP handling
 
 ForwardedHeader is used only if the originator IP matches the
 TrustedIP list.
+
+** Backend statistics
+
+Previously, when collecting statistics, rejected requests were
+incorrectly accounted for, which distorted obtained data.
+This long-standing bug has been fixed.
+
+** Ignored configuration statements
+
+Version 4.24 silently ignored following configuration statements:
+User, Group, RootJail, Daemon, Supervisor.
 
 
 Version 4.24, 2026-10-29
