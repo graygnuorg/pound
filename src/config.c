@@ -7682,26 +7682,31 @@ static CFG_DEFN top_level_defn[] = {
     .name = "User",
     .token = T_DIRECTIVE,
     .vtype = CFG_TYPE_STRING,
+    .rcvr = { .data = &user }
   },
   {
     .name = "Group",
     .token = T_DIRECTIVE,
     .vtype = CFG_TYPE_STRING,
+    .rcvr = { .data = &group }
   },
   {
     .name = "RootJail",
     .token = T_DIRECTIVE,
     .vtype = CFG_TYPE_STRING,
+    .rcvr = { .data = &root_jail }
   },
   {
     .name = "Daemon",
     .token = T_DIRECTIVE,
     .vtype = CFG_TYPE_BOOL,
+    .rcvr = { .data = &daemonize }
   },
   {
     .name = "Supervisor",
     .token = T_DIRECTIVE,
     .vtype = CFG_TYPE_BOOL,
+    .rcvr = { .data = &enable_supervisor }
   },
   {
     .name = "WorkerMinCount",
