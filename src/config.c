@@ -3166,7 +3166,7 @@ control_listener_finalize (LISTENER *lst)
 }
 
 static int
-parse_control_address (struct addrinfo *addr, CFG_ARG *arg)
+parse_unix_address (struct addrinfo *addr, CFG_ARG *arg)
 {
   struct sockaddr_un *sun;
   char const *str = string_ptr (arg->v.string);
@@ -3214,7 +3214,7 @@ control_commit (CFG_NODE *node, void *call_data, void *baseptr)
   if (!cfg_arglist_empty (&node->arglist))
     {
       CFG_ARG *arg = cfg_arglist_first (&node->arglist);
-      if (parse_control_address (&lst->addr, arg))
+      if (parse_unix_address (&lst->addr, arg))
 	{
 	  // FIXME: listener_free
 	  return -1;
@@ -3235,7 +3235,7 @@ socket_commit (CFG_NODE *node, void *call_data, void *baseptr)
 {
   CFG_ARG *arg = cfg_arglist_first (&node->arglist);
   struct addrinfo *addr = cfg_rcvr_ptr (&node->rcvr, baseptr);
-  return parse_control_address (addr, arg);
+  return parse_unix_address (addr, arg);
 }
 
 static int
@@ -3250,8 +3250,11 @@ file_mode_verify (CFG_NODE *node)
   return 0;
 }
 
-/* Directives allowed for use in the Control section. */
-static CFG_DEFN control_defn[] = {
+/*
+ * Socket definition, used in Control, ListenHTTP, ListenHTTPS and
+ * Tunnel statements.
+ */
+static CFG_DEFN socket_defn[] = {
   {
     .name = "Socket",
     .token = T_DIRECTIVE,
@@ -5783,7 +5786,17 @@ socketfrom_commit (CFG_NODE *node, void *call_data, void *baseptr)
   return 0;
 }
 
-static CFG_DEFN listener_address_common[] = {
+static CFG_DEFN socket_from_defn[] = {
+  {
+    .name = "SocketFrom",
+    .token = T_DIRECTIVE,
+    .vtype = CFG_TYPE_STRING,
+    .commit = socketfrom_commit
+  },
+  { NULL }
+};
+
+static CFG_DEFN address_defn[] = {
   {
     .name = "Address",
     .token = T_DIRECTIVE,
@@ -5799,12 +5812,6 @@ static CFG_DEFN listener_address_common[] = {
     .rcvr = {
       .off = offsetof (LISTENER, port_str)
     }
-  },
-  {
-    .name = "SocketFrom",
-    .token = T_DIRECTIVE,
-    .vtype = CFG_TYPE_STRING,
-    .commit = socketfrom_commit
   },
   { NULL }
 };
@@ -5964,12 +5971,31 @@ acme_commit (CFG_NODE *node, void *call_data, void *baseptr)
   return 0;
 }
 
+static CFG_DEFN address_common[] = {
+  {
+    .name = "",
+    .type = KWT_TABREF,
+    .ref = address_defn
+  },
+  {
+    .name = "",
+    .type = KWT_TABREF,
+    .ref = socket_defn
+  },
+  {
+    .name = "",
+    .type = KWT_TABREF,
+    .ref = socket_from_defn
+  },
+  { NULL }
+};
+
 /* Statements allowed for use in both ListenHTTP and ListenHTTPS sections. */
 static CFG_DEFN http_common[] = {
   {
     .name = "",
     .type = KWT_TABREF,
-    .ref = listener_address_common
+    .ref = address_common
   },
   {
     .name = "xHTTP",
@@ -7146,11 +7172,55 @@ lst_https_reorder (CFG_NODE *node)
 }
 
 static int
+check_conflicts (CFG_AST *subtree, CFG_DEFN *a, CFG_DEFN *b, CFG_DEFN *c)
+{
+  CFG_NODE *na, *nb;
+
+  na = cfg_ast_locate_node (subtree, cfg_node_name_in_defn, a);
+  if (na)
+    {
+      nb = cfg_ast_locate_node (subtree, cfg_node_name_in_defn, b);
+      if (nb == NULL)
+	nb = cfg_ast_locate_node (subtree, cfg_node_name_in_defn, c);
+    }
+  else
+    {
+      na = cfg_ast_locate_node (subtree, cfg_node_name_in_defn, c);
+      nb = cfg_ast_locate_node (subtree, cfg_node_name_in_defn, b);
+    }
+
+  if (na && nb)
+    {
+      if (strcmp (string_ptr (na->locus.beg.filename),
+		  string_ptr (nb->locus.beg.filename)) == 0 &&
+	  na->locus.beg.line < nb->locus.beg.line)
+	{
+	  CFG_NODE *t = nb;
+	  nb = na;
+	  na = t;
+	}
+
+      conf_error_at_locus_range (&na->locus,
+				 "%s conflicts with %s",
+				 na->defn->name, nb->defn->name);
+      conf_error_at_locus_range (&nb->locus,
+				 "%s appears here",
+				 nb->defn->name);
+      return -1;
+    }
+  return 0;
+}
+
+static int
 lst_prepare (CFG_NODE *node, void *call_data, void **baseptr)
 {
   POUND_DEFAULTS *dfl = (POUND_DEFAULTS*) call_data;
   LISTENER_HEAD *list_head = cfg_rcvr_ptr (&node->rcvr, *baseptr);
   LISTENER *lst;
+
+  if (check_conflicts (node->subtree, address_defn,
+		       socket_defn, socket_from_defn))
+    return -1;
 
   if ((lst = listener_alloc (dfl, &node->locus)) == NULL)
     return -1;
@@ -7264,12 +7334,12 @@ forbid_ssl_usage (SERVICE_HEAD *s_head, char const *msg)
 }
 
 static int
-resolve_listener_address (LISTENER *lst, char *defsrv)
+resolve_listener_address (LISTENER *lst, char const *defsrv)
 {
   if (lst->addr.ai_addr == NULL)
     {
       struct addrinfo hints, *res, *ptr;
-      char *service;
+      char const *service;
       int rc;
 
       memset (&hints, 0, sizeof (hints));
@@ -7371,11 +7441,9 @@ listener_service_backlink (LISTENER *lstn)
 
 /* Commit function for ListenHTTP and ListenHHTPS sections */
 static int
-lst_commit (CFG_NODE *node, void *call_data, void *baseptr)
+lst_common_commit (CFG_NODE *node, LISTENER *lst, char const *defstr)
 {
-  LISTENER *lst = baseptr;
-
-  if (resolve_listener_address (lst, PORT_HTTP_STR))
+  if (resolve_listener_address (lst, defstr))
     return -1;
 
   listener_service_backlink (lst);
@@ -7393,13 +7461,19 @@ lst_commit (CFG_NODE *node, void *call_data, void *baseptr)
 }
 
 static int
+lst_http_commit (CFG_NODE *node, void *call_data, void *baseptr)
+{
+  return lst_common_commit (node, baseptr, PORT_HTTP_STR);
+}
+
+static int
 lst_https_commit (CFG_NODE *node, void *call_data, void *baseptr)
 {
   LISTENER *lst = baseptr;
   struct stringbuf sb;
   POUND_CTX *pc;
 
-  if (lst_commit (node, call_data, lst))
+  if (lst_common_commit (node, lst, PORT_HTTPS_STR))
     return -1;
   if (flush_service_client_cert (lst))
     return -1;
@@ -7439,7 +7513,7 @@ lst_https_commit (CFG_NODE *node, void *call_data, void *baseptr)
 static CFG_TYPE cfg_type_listener = {
   .argdef = "s?",
   .prepare = lst_prepare,
-  .commit = lst_commit
+  .commit = lst_http_commit
 };
 
 static CFG_TYPE cfg_type_listener_https = {
@@ -7571,7 +7645,7 @@ static CFG_DEFN lst_tunnel_defn[] = {
   {
     .name = "",
     .type = KWT_TABREF,
-    .ref = listener_address_common
+    .ref = address_common
   },
   {
     .name = "ACL",
@@ -7623,7 +7697,7 @@ lst_tunnel_prepare (CFG_NODE *node, void *call_data, void **baseptr)
 static CFG_TYPE cfg_type_tunnel = {
   .argdef = "s?",
   .prepare = lst_tunnel_prepare,
-  .commit = lst_commit
+  .commit = lst_http_commit
 };
 
 
@@ -7939,7 +8013,7 @@ static CFG_DEFN top_level_defn[] = {
     .name = "Control",
     .token = T_CONTROL,
     .vtype = &cfg_type_control,
-    .ref = control_defn
+    .ref = socket_defn
   },
   {
     .name = "CombineHeaders",

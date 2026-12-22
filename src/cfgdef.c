@@ -1185,6 +1185,21 @@ cfg_node_name_eq (CFG_NODE *node, void *key)
 }
 
 int
+cfg_node_name_in_defn (CFG_NODE *node, void *key)
+{
+  CFG_DEFN *defn = key;
+
+  for (; defn->name; defn++)
+    {
+      if (defn->type == KWT_TABREF && cfg_node_name_in_defn (node, defn->ref))
+	return 1;
+      if (c_strcasecmp (node->defn->name, defn->name) == 0)
+	return 1;
+    }
+  return 0;
+}
+
+int
 cfg_node_name_memberof (CFG_NODE *node, void *nameset)
 {
   char **a = nameset;

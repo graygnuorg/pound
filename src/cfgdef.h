@@ -539,6 +539,7 @@ int cfg_node_defn_eq (CFG_NODE *node, void *key);
 int cfg_node_name_eq (CFG_NODE *node, void *key);
 int cfg_node_name_memberof (CFG_NODE *node, void *nameset);
 int cfg_node_name_not_memberof (CFG_NODE *node, void *nameset);
+int cfg_node_name_in_defn (CFG_NODE *node, void *key);
 
 enum
   {

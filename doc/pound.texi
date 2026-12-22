@@ -356,11 +356,11 @@ with a keyword, optionally followed by arguments, and end with a word
 defined as configuration sections.
 
 @cindex listener
- A @dfn{listener} defines IP address (and optionally port),
-@command{pound} will be listening on for incoming requests.  It
-can also be regarded as a frontend definition.  Listener
-declarations start with @code{ListenHTTP} (for plaintext HTTP
-frontends) or @code{ListenHTTPS} (for HTTPS frontends) keywords.
+ A @dfn{listener} defines the network address @command{pound} will be
+listening on for incoming requests.  It can also be regarded as a
+frontend definition.  Listener declarations start with
+@code{ListenHTTP} (for plaintext HTTP frontends) or @code{ListenHTTPS}
+(for HTTPS frontends) keywords.
 
 @cindex service
 @anchor{service intro}
@@ -3924,6 +3924,10 @@ subset of statements is allowed within it:
 Tunnel ["@var{name}"]
     Address @var{addr}
     Port @var{n}
+    Socket "@var{filename}"
+    Mode @var{oct}
+    ChangeOwner @var{bool}
+    SocketFrom "@var{filename}"
     ACL "@var{name}"
     ACL @{ -file | -filewatch @} "@var{filename}"
     ACL
@@ -3939,13 +3943,16 @@ End
 @end group
 @end example
 
-  Just as with @code{ListenHTTP}, @var{addr} can be any of: IPv4
-address, IPv6 address, or a UNIX socket name in double quotes.  If an
-IP address is used, @code{Port} must be specified.  The
-@code{SocketFrom} statement can be used in lieu of @code{Address} and
-@code{Pair} in the @code{Tunnel} section.  Conversely, both
-@code{Address} and @code{Port} in @code{Backend} section are
-mandatory.
+  Just as with @code{ListenHTTP}, network address is specified either
+using @code{Address}, @code{Port} pair (for inet addresses), or
+@code{Socket} statement (for UNIX socket).  If an IP address is used,
+@code{Port} must be specified.  When using a UNIX socket, @code{Mode}
+and @code{ChangeOwner} statements can be used to modify the socket file
+mode and ownership.
+
+  The @code{SocketFrom} statement can be used instead, to read the
+file descriptor of an already open network socket from an existing
+UNIX socket.
 
 @xref{Tunnel}, for a detailed discussion of the syntax of the
 @code{Tunnel} statement.
@@ -5781,6 +5788,28 @@ End
 @xref{Service Request and Response Modification}, for details about
 @code{SetURL} statement and request modification in general.
 
+You can also use UNIX socket address instead of the
+@code{Address} and @code{Port} pair.  As a matter of fact, the
+statement
+
+@example
+Control "@var{filename}"
+@end example
+
+@noindent
+is just a shortcut for
+
+@example
+@group
+ListenHTTP
+    Socket "@var{filename}"
+    Service
+        Control
+    End
+End
+@end group
+@end example
+
 @node Timeouts
 @section Timeouts
 
@@ -5884,6 +5913,14 @@ number (0-based) in the configuration file.
 @node Listener address
 @subsection Listener address
 
+A listener can listen on an IP address, or on a UNIX socket address.
+It can also use an already open socket descriptor, obtained from a
+third party. Distinct sets of statements are used for each of these
+three cases.
+
+@subsubheading IP address
+The statements below configure listener to use an IP address.
+
 @deffn {ListenHTTP directive} Address @var{address}
 The IP address that @command{pound} will listen on.  This can be a
 numeric IPv4 or IPv6 address, or a full pathname of a UNIX socket.  To
@@ -5903,11 +5940,30 @@ If this directive is not given, the default port number is assumed (80
 for @code{ListenHTTP} and 443 for @code{ListenHTTPS}).
 @end deffn
 
+@subsubheading UNIX socket
+The following statements configure listener to use a UNIX socket.
+
+@deffn {ListenHTTP directive} Socket "@var{filename}"
+Listen on the UNIX socket "@var{filename}".
+@end deffn
+
+@deffn {ListenHTTP directive} Mode @var{octal}
+Sets the mode of the socket file.
+statement is used.
+@end deffn
+
+@deffn {ListenHTTP directive} ChangeOwner @var{bool}
+This statement takes effect if at least one of @code{User} or @code{Group}
+global statements is used.  When set to @code{true} it will change the
+owner of the socket file to that specified by those two statements.
+@end deffn
+
+@subsubheading Socket descriptior
+
 @deffn {ListenHTTP directive} SocketFrom "@var{pathname}"
-Read the socket to listen on from the UNIX socket supplied by
-@var{pathname}.  If this parameter is supplied, neither @code{Address}
-nor @code{Port} may be used.  This parameter is intended for use
-in @command{pound} testsuite.
+Read the descriptor of the socket to listen on from the UNIX socket
+supplied by @var{pathname}.  This is intended mainly for use in
+@command{pound} testsuite.
 @end deffn
 
 @node Listener-specific limits
