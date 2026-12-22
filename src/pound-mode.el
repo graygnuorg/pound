@@ -94,7 +94,8 @@
     "End"))
 
 (defvar pound-deprecated-statements
-  '("HeadRequire"
+  '("ChangeOwner"
+    "HeadRequire"
     "HeadDeny"
     "IgnoreCase"
     "HeaderAdd"
@@ -144,7 +145,6 @@
     "CPath"
     "CRLlist"
     "Cert"
-    "ChangeOwner"
     "Ciphers"
     "Client"
     "ConfigFile"
@@ -189,6 +189,7 @@
     "Mode"
     "NoHTTPS11"
     "OverrideTTL"
+    "Owner"
     "Path"
     "PidFile"
     "Port"

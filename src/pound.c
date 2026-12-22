@@ -1262,13 +1262,19 @@ listener_init (LISTENER *lst, uid_t user_id, gid_t group_id)
   if (domain == PF_UNIX)
     {
       umask (oldmask);
-      if (lst->chowner)
+      if (lst->uid == -2)
+	{
+	  lst->uid = user_id;
+	  lst->gid = group_id;
+	}
+
+      if (lst->uid != -1 || lst->gid != -1)
 	{
 	  char *sname = ((struct sockaddr_un*)lst->addr.ai_addr)->sun_path;
-	  if (chown (sname, user_id, group_id))
+	  if (chown (sname, lst->uid, lst->gid))
 	    conf_error_at_locus_range (&lst->locus,
 				       "can't chown socket %s to %d:%d: %s",
-				       sname, user_id, group_id,
+				       sname, lst->uid, lst->gid,
 				       strerror (errno));
 	}
     }

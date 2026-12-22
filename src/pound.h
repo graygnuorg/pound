@@ -1056,7 +1056,8 @@ typedef struct _listener
   struct addrinfo addr;		/* Socket address */
   int tunnel;                   /* Is this a tunnel? */
   int mode;                     /* File mode for AF_UNIX */
-  int chowner;                  /* Change to effective owner, for AF_UNIX */
+  int uid;                      /* File owner, for AF_UNIX */
+  int gid;                      /* File group, for AF_UNIX */
   int sock;			/* listening socket */
   POUND_CTX_HEAD ctx_head;	/* CTX for SSL connections */
   int clnt_check;		/* client verification mode */

@@ -3101,6 +3101,8 @@ listener_alloc (POUND_DEFAULTS *dfl, struct locus_range *locus)
   XZALLOC (lst);
 
   lst->mode = 0600;
+  lst->uid = -1;
+  lst->gid = -1;
   lst->sock = -1;
   lst->to = dfl->clnt_to;
   lst->rewr_loc = 1;
@@ -3250,6 +3252,150 @@ file_mode_verify (CFG_NODE *node)
   return 0;
 }
 
+static int
+chowner_commit (CFG_NODE *node, void *call_data, void *baseptr)
+{
+  CFG_ARG *arg = cfg_arglist_first (&node->arglist);
+  LISTENER *lst = cfg_rcvr_ptr (&node->rcvr, baseptr);
+  int t;
+
+  if (cfg_arg_get_bool (arg, &t))
+    return -1;
+
+  lst->uid = t ? -2 : -1;
+  return 0;
+}
+
+static int
+parse_user (char const *buf, uid_t *puid, gid_t *pgid)
+{
+  struct passwd *pw;
+
+  if (c_isdigit (buf[0]))
+    {
+      unsigned long n;
+      char *p;
+
+      errno = 0;
+      n = strtoul (buf, &p, 10);
+      if (errno || *p)
+	return -1;
+
+      pw = getpwuid (n);
+      if (!pw)
+	return -1;
+
+      *puid = n;
+    }
+  else
+    {
+      pw = getpwnam (buf);
+      if (!pw)
+	return -1;
+      *puid = pw->pw_uid;
+    }
+
+  *pgid = pw->pw_gid;
+
+  return 0;
+}
+
+static int
+parse_gid (char const *buf, gid_t *pgid)
+{
+  if (c_isdigit (buf[0]))
+    {
+      unsigned long n;
+      char *p;
+
+      errno = 0;
+      n = strtol (buf, &p, 10);
+      if (errno || *p)
+	return -1;
+      *pgid = n;
+    }
+  else
+    {
+      struct group *grp = getgrnam (buf);
+      if (!grp)
+	return -1;
+      *pgid = grp->gr_gid;
+    }
+
+  return 0;
+}
+
+struct owner
+{
+  uid_t uid;
+  gid_t gid;
+  char buf[1];
+};
+
+static int
+owner_verify (CFG_NODE *node)
+{
+  CFG_ARG *arg = cfg_arglist_first (&node->arglist);
+  char const *val = string_ptr (arg->v.string);
+  struct owner *op;
+  char *p;
+
+  op = xmalloc (sizeof (*op) + strlen (val));
+  strcpy (op->buf, val);
+  op->uid = -1;
+  op->gid = -1;
+  node->data = op;
+
+  if (strcmp (val, ":") == 0)
+    {
+      op->uid = -2;
+      return 0;
+    }
+
+  p = strchr (op->buf, ':');
+  if (p)
+    {
+      *p++ = 0;
+      if (*op->buf)
+	{
+	  if (parse_user (op->buf, &op->uid, &op->gid))
+	    {
+	      conf_error_at_locus_range (&arg->locus, "no such user");
+	      return -1;
+	    }
+	}
+      if (*p)
+	{
+	  if (parse_gid (p, &op->gid))
+	    {
+	      conf_error_at_locus_range (&arg->locus, "no such group");
+	      return -1;
+	    }
+	}
+      else
+	op->gid = -1;
+    }
+  else
+    {
+      if (parse_user (op->buf, &op->uid, &op->gid))
+	{
+	  conf_error_at_locus_range (&arg->locus, "no such user");
+	  return -1;
+	}
+    }
+  return 0;
+}
+
+static int
+owner_commit (CFG_NODE *node, void *call_data, void *baseptr)
+{
+  LISTENER *lst = cfg_rcvr_ptr (&node->rcvr, baseptr);
+  struct owner *op = node->data;
+  lst->uid = op->uid;
+  lst->gid = op->gid;
+  return 0;
+}
+
 /*
  * Socket definition, used in Control, ListenHTTP, ListenHTTPS and
  * Tunnel statements.
@@ -3265,12 +3411,19 @@ static CFG_DEFN socket_defn[] = {
     }
   },
   {
+    .name = "Owner",
+    .token = T_DIRECTIVE,
+    .vtype = CFG_TYPE_STRING,
+    .verify = owner_verify,
+    .commit = owner_commit
+  },
+  {
     .name = "ChangeOwner",
     .token = T_DIRECTIVE,
     .vtype = CFG_TYPE_BOOL,
-    .rcvr = {
-      .off = offsetof (LISTENER, chowner)
-    }
+    .commit = chowner_commit,
+    .deprecated = 1,
+    .message = "use 'Owner \":\"' instead"
   },
   {
     .name = "Mode",

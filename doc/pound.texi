@@ -3926,7 +3926,7 @@ Tunnel ["@var{name}"]
     Port @var{n}
     Socket "@var{filename}"
     Mode @var{oct}
-    ChangeOwner @var{bool}
+    Owner "@var{string}"
     SocketFrom "@var{filename}"
     ACL "@var{name}"
     ACL @{ -file | -filewatch @} "@var{filename}"
@@ -3947,7 +3947,7 @@ End
 using @code{Address}, @code{Port} pair (for inet addresses), or
 @code{Socket} statement (for UNIX socket).  If an IP address is used,
 @code{Port} must be specified.  When using a UNIX socket, @code{Mode}
-and @code{ChangeOwner} statements can be used to modify the socket file
+and @code{Owner} statements can be used to modify the socket file
 mode and ownership.
 
   The @code{SocketFrom} statement can be used instead, to read the
@@ -5699,10 +5699,37 @@ mandatory statement in the section form.
 Sets the mode of the socket file.
 @end deffn
 
+@deffn {Control statement} Owner "@var{user}[:@var{group}]"
+Changes user and/or group ownership of the created socket.  Both
+@var{user} and @var{group} are optional.  If @var{group} is omitted,
+then the colon can be omitted as well.
+
+The argument is treated similarly to the first argument to the
+@code{chown} command.  If no colon is present, @var{user} is made the
+owner of the socket.  If the @var{user} is followed by a colon and
+@var{group}, both user and group ownership of the socket are changed.
+If a colon is present but @var{group} is empty, @var{user} is made the
+owner of the socket and its group is changed to that user primary
+(login) group. If the colon and @var{group} are given, but @var{user}
+is empty, only the group of the socket file is changed.  Finally, if
+both @var{user} and @var{group} is empty, the user and group ownership
+of the socket are set to the UID and GID of the user @command{pound}
+runs as (see the @code{User} and @code{Group} statements in
+@pxref{Runtime directives}).
+
+When looking up in the system user database, both @var{user} and
+@var{group} are first treated as symbolic names.  If that
+
+@end deffn
+
 @deffn {Control statement} ChangeOwner @var{bool}
-This statement takes effect if at least one of @code{User} or @code{Group}
-global statements is used.  When set to @code{true} it will change the
-owner of the socket file to that specified by those two statements.
+If @var{bool} is @code{true}, this statement is equivalent to
+
+@example
+Owner ":"
+@end example
+
+This statement is deprecated and will be removed in future versions.
 @end deffn
 
 An example of using the @code{Control} section:
@@ -5712,7 +5739,7 @@ An example of using the @code{Control} section:
 Control
     Socket "/run/pound.sock"
     Mode 660
-    ChangeOwner true
+    Owner ":"
 End
 @end group
 @end example
@@ -5952,10 +5979,26 @@ Sets the mode of the socket file.
 statement is used.
 @end deffn
 
-@deffn {ListenHTTP directive} ChangeOwner @var{bool}
-This statement takes effect if at least one of @code{User} or @code{Group}
-global statements is used.  When set to @code{true} it will change the
-owner of the socket file to that specified by those two statements.
+@deffn {ListenHTTP directive} Owner "@var{user}[:@var{group}]"
+Changes user and/or group ownership of the created socket.  Both
+@var{user} and @var{group} are optional.  If @var{group} is omitted,
+then the colon can be omitted as well.
+
+The argument is treated similarly to the first argument to the
+@code{chown} command.  If no colon is present, @var{user} is made the
+owner of the socket.  If the @var{user} is followed by a colon and
+@var{group}, both user and group ownership of the socket are changed.
+If a colon is present but @var{group} is empty, @var{user} is made the
+owner of the socket and its group is changed to that user primary
+(login) group. If the colon and @var{group} are given, but @var{user}
+is empty, only the group of the socket file is changed.  Finally, if
+both @var{user} and @var{group} is empty, the user and group ownership
+of the socket are set to the UID and GID of the user @command{pound}
+runs as (see the @code{User} and @code{Group} statements in
+@pxref{Runtime directives}).
+
+When looking up in the system user database, both @var{user} and
+@var{group} are first treated as symbolic names.  If that
 @end deffn
 
 @subsubheading Socket descriptior

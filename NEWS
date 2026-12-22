@@ -46,11 +46,20 @@ This parameter is optional.  When omitted, the behavior is the same as
 in previous versions: average times are computed over all requests
 obtained since program startup.
 
+* Ownership of control sockets
+
+The new statement "Owner" changes ownership of the socket files
+declared in "Control" and "ListenHTTP" ("ListenHTTPS", "Tunnel", see
+below) statements. The argument is the same as to the system chown(1)
+command.
+
+The "ChangeOwner" statement is deprecated.  Use 'Owner ":"' instead.
+
 * Listening on UNIX sockets
 
 A listener can be defined to listen on UNIX socket, instead of the
 IP address.  To do so, use the "Socket" statement, instead of the
-"Address"/"Port" pair.  In this case, the "Mode" and "ChangeOwner"
+"Address"/"Port" pair.  In this case, the "Mode" and "Owner"
 statements can be used to change the mode and ownership of the
 socket file.
 
