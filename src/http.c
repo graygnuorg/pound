@@ -4092,6 +4092,8 @@ get_basic_auth (char const *hdrval, char **u_name, char **u_pass)
       char *p, *pass;
 
       u_len = q - buf;
+      if (c_memcspn (buf, CCTYPE_CNTRL, u_len) != u_len)
+	return -1;
       if ((p = malloc (u_len + 1)) != NULL)
 	{
 	  memcpy (p, buf, u_len);
