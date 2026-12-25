@@ -2091,17 +2091,31 @@ switches or arguments,
 
 =head2 Multi-process model
 
-Whenever available, B<poundharness> uses I<perl threads> (I<ithreads>) to run its
-subordinate tasks (HTTP and DNS servers, in particular).  If perl is built
-without I<ithreads>, the traditional UNIX forking model is used, with each task
-served by a separate child process.  To see if threads are available, use
+B<poundharness> used to use perl threads (I<ithreads>) in order to run
+its subordinate tasks (such as HTTP and DNS servers), falling back to
+the traditional UNIX forking model, if I<ithreads> were not available.  However,
+it has been reported that B<Net::DNS> module starting at version 1.58 cannot
+be used with I<ithreads>[1].  B<poundharness> uses this module for testing
+DNS-related features (dynamic backends), therefore, starting from B<pound>
+version 4.25, UNIX forking model is used by default.
+
+To revert to prior behavior and use I<ithreads> (providing that they are
+available), set the environment variable B<POUNDSUB_FORK=0>.  To see whether
+threads are available, use
 
   perl poundharness.pl --test-threads && echo OK
 
 (see the description of B<--test-threads> below).
 
-To force using forking module instead of the default threads, set the
-B<POUNDSUB_FORK> environment variable to a non-zero value.
+=over 4
+
+=item References
+
+[1] See L<https://bugs.debian.org/1155279>,
+L<https://bugs.debian.org/1155263>, and
+L<https://rt.cpan.org/Public/Bug/Display.html?id=183810>.
+
+=back
 
 =head1 OPTIONS
 
@@ -2426,6 +2440,8 @@ Pause execution for I<N> seconds.
 
 Expand variables (see B<HTTP send/expect> above) in I<WORD>s and output
 the result on standard error, prefixed with the B<#> sign.
+
+=back
 
 =head2 DNS Statements
 

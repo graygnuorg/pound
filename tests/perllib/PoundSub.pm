@@ -20,7 +20,7 @@ use warnings;
 use Carp;
 use POSIX ":sys_wait_h";
 eval "require threads";
-my $threads_ok = !$@ && ($ENV{POUNDSUB_FORK} // 0) == 0;
+my $threads_ok = !$@ && ($ENV{POUNDSUB_FORK} // 1) == 0;
 
 my %pidreg;
 
