@@ -447,6 +447,13 @@ verify_range_positive_int (CFG_NODE *node)
   CFG_ARG *arg = cfg_arglist_first (&node->arglist);
   return cfg_assert_range (arg, 1, INT_MAX);
 }
+
+static int
+verify_range_priority (CFG_NODE *node)
+{
+  CFG_ARG *arg = cfg_arglist_first (&node->arglist);
+  return cfg_assert_range (arg, 1, PRI_MAX);
+}
 
 /* Threads statement (deprecated). */
 static int
@@ -1290,7 +1297,8 @@ static CFG_DEFN common_backend_defn[] = {
     .vtype = CFG_TYPE_INT,
     .rcvr = {
       .off = offsetof (BACKEND, priority)
-    }
+    },
+    .verify = verify_range_priority
   },
   {
     .name = "TimeOut",

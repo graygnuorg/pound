@@ -756,7 +756,7 @@ iwrr_select (BALANCER *bal)
 	  bal->iwrr.round = (bal->iwrr.round + 1) % (bal->iwrr.max_pri + 1);
 	}
     }
-  while (be == NULL);
+  while (be == NULL && bal->act_num > 0);
   return be;
 }
 
