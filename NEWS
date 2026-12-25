@@ -1,4 +1,4 @@
-Pound -- history of user-visible changes. 2026-12-22
+Pound -- history of user-visible changes. 2026-12-25
 See the end of file for copying conditions.
 
 Pound is a continuation of the software originally developed by
@@ -7,7 +7,7 @@ on 2022-09-19.  See the README file for details.
 
 Please send pound bug reports to <gray@gnu.org>
 
-Version 4.24.92
+Version 4.25, 2026-12-25
 
 * Relative redirects
 
@@ -28,9 +28,7 @@ to define the balancing algorithm.  By default, round-robin is used.
 
 * New metric family pound_beacon
 
-States (on/off) of beacons declared in the configuration.
-
-* Fixed memory leak in metrics backend
+Reports states (on/off) of beacons declared in the configuration.
 
 * Backend statistics: configurable sampling interval
 
@@ -63,7 +61,19 @@ IP address.  To do so, use the "Socket" statement, instead of the
 statements can be used to change the mode and ownership of the
 socket file.
 
+* Testsuite
+
+By default, the testsuite operates in UNIX fork model, instead of
+perl interpreter-based threads used in previous versions. This is
+(hopefully) a temporary work around a bug found in Net::DNS module,
+a key component used for dynamic backend testing.
+
+To revert to prior behavior and use perl threads, set the environment
+variable POUNDSUB_FORK=0.
+
 * Bugfixes
+
+** Fixed memory leak in metrics backend
 
 ** TrustedIP handling
 
@@ -80,6 +90,8 @@ This long-standing bug has been fixed.
 
 Version 4.24 silently ignored following configuration statements:
 User, Group, RootJail, Daemon, Supervisor.
+
+** Fixed dead loop in IWRR selection
 
 
 Version 4.24, 2026-10-29
